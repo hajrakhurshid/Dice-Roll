@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>3D Dice Game</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: #1e3c72;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial;
+    color: white;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+/* scene */
+.scene {
+    display: flex;
+    gap: 80px;
+    perspective: 800px;
+}
+
+/* dice cube */
+.dice {
+    width: 100px;
+    height: 100px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s ease;
+}
+
+/* faces */
+.face {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: white;
+    border: 2px solid #333;
+
+    /* 3x3 grid for dots */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+}
+
+/* 3D positioning */
+.front  { transform: translateZ(50px); }
+.back   { transform: rotateY(180deg) translateZ(50px); }
+.right  { transform: rotateY(90deg) translateZ(50px); }
+.left   { transform: rotateY(-90deg) translateZ(50px); }
+.top    { transform: rotateX(90deg) translateZ(50px); }
+.bottom { transform: rotateX(-90deg) translateZ(50px); }
+
+/* dot */
+.dot {
+    width: 12px;
+    height: 12px;
+    background: black;
+    border-radius: 50%;
+}
+
+/* button */
+button {
+    margin-top: 40px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 20px;
+    background: #00c6ff;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎲 3D Dice Game</h1>
+
+<div class="scene">
+
+    <!-- Dice 1 -->
+    <div class="dice" id="dice1">
+        <div class="face front" id="d1f"></div>
+        <div class="face back" id="d1b"></div>
+        <div class="face right" id="d1r"></div>
+        <div class="face left" id="d1l"></div>
+        <div class="face top" id="d1t"></div>
+        <div class="face bottom" id="d1bo"></div>
+    </div>
+
+    <!-- Dice 2 -->
+    <div class="dice" id="dice2">
+        <div class="face front" id="d2f"></div>
+        <div class="face back" id="d2b"></div>
+        <div class="face right" id="d2r"></div>
+        <div class="face left" id="d2l"></div>
+        <div class="face top" id="d2t"></div>
+        <div class="face bottom" id="d2bo"></div>
+    </div>
+
+</div>
+
+<button onclick="rollDice()">ROLL DICE</button>
+
+<h2 id="result"></h2>
+
+<script>
+
+/* REAL DICE PATTERN (LIKE PHYSICAL DICE) */
+function makeDots(value) {
+
+    let patterns = {
+        1: [5],
+
+        2: [1, 9],
+
+        3: [1, 5, 9],
+
+        4: [1, 3, 7, 9],
+
+        5: [1, 3, 5, 7, 9],
+
+        6: [1, 3, 4, 6, 7, 9]
+    };
+
+    let html = "";
+
+    for (let i = 1; i <= 9; i++) {
+        if (patterns[value].includes(i)) {
+            html += `<div class="dot"></div>`;
+        } else {
+            html += `<div></div>`;
+        }
+    }
+
+    return html;
+}
+
+/* apply dots to dice */
+function setDice(prefix, value) {
+
+    let faces = ["f","b","r","l","t","bo"];
+
+    faces.forEach(f => {
+        document.getElementById(prefix + f).innerHTML = makeDots(value);
+    });
+}
+
+function rollDice() {
+
+    let d1 = Math.floor(Math.random() * 6) + 1;
+    let d2 = Math.floor(Math.random() * 6) + 1;
+
+    let rotation = {
+        1: "rotateX(0deg) rotateY(0deg)",
+        2: "rotateX(-90deg) rotateY(0deg)",
+        3: "rotateY(90deg)",
+        4: "rotateY(-90deg)",
+        5: "rotateX(90deg)",
+        6: "rotateX(180deg)"
+    };
+
+    let dice1 = document.getElementById("dice1");
+    let dice2 = document.getElementById("dice2");
+
+    // spin effect
+    dice1.style.transform = "rotateX(360deg) rotateY(360deg)";
+    dice2.style.transform = "rotateX(360deg) rotateY(360deg)";
+
+    setTimeout(() => {
+
+        dice1.style.transform = rotation[d1];
+        dice2.style.transform = rotation[d2];
+
+        setDice("d1", d1);
+        setDice("d2", d2);
+
+        document.getElementById("result").innerText =
+            `Dice 1: ${d1} | Dice 2: ${d2}`;
+
+    }, 500);
+}
+
+</script>
+
+</body>
+</html>
